@@ -5,6 +5,23 @@ const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Fr
 const MINUTE = 60_000;
 const LOOKAHEAD_DAYS = 370; // long enough to find the next opening of a seasonal business
 
+const WORDS = {
+  en: {
+    closed: "Closed", always: "Open 24 hours",
+    open: (time) => `Open until ${time}`,
+    soon: (time) => `Closing soon, at ${time}`,
+    opens: (time, day) => `Closed, opens ${day ? day + " " : ""}at ${time}`,
+    tomorrow: "tomorrow", date: (text) => text,
+  },
+  fr: {
+    closed: "Fermé", always: "Ouvert 24 heures sur 24",
+    open: (time) => `Ouvert jusqu’à ${time}`,
+    soon: (time) => `Ferme bientôt, à ${time}`,
+    opens: (time, day) => `Fermé, ouvre ${day ? day + " " : ""}à ${time}`,
+    tomorrow: "demain", date: (text) => `le ${text.replace(/^1(?= )/, "1er")}`,
+  },
+};
+
 const formatters = new Map();
 function formatter(locale, options) {
   const key = locale + JSON.stringify(options);
@@ -76,7 +93,7 @@ function parseHours(hours, exceptions = {}) {
  * @param {string} [options.timeZone]    where the business is, e.g. "America/Regina"
  * @param {Object} [options.exceptions]  holidays, e.g. { "2026-12-25": "closed" }
  * @param {number} [options.soon]        minutes before closing that count as "closing soon"
- * @param {string} [options.locale]
+ * @param {string} [options.locale]      English and French have their own wording, e.g. "fr-CA"
  * @param {Date|number} [options.now]
  * @returns {{open: boolean, closingSoon: boolean, changesAt: Date|null, text: string}}
  */
@@ -111,18 +128,20 @@ export function openNow(hours, options = {}) {
   return describe();
 
   function describe() {
-    if (opens === null) return { open: false, closingSoon: false, changesAt: null, text: "Closed" };
+    const words = WORDS[locale.slice(0, 2).toLowerCase()] ?? WORDS.en;
+    if (opens === null) return { open: false, closingSoon: false, changesAt: null, text: words.closed };
     const time = (ms) => formatter(locale, { timeZone, hour: "numeric", minute: "2-digit" }).format(ms);
     if (opens <= now) {
-      if (closes === null) return { open: true, closingSoon: false, changesAt: null, text: "Open 24 hours" };
+      if (closes === null) return { open: true, closingSoon: false, changesAt: null, text: words.always };
       const closingSoon = closes - now <= soon * MINUTE;
-      return { open: true, closingSoon, changesAt: new Date(closes), text: `${closingSoon ? "Closing soon, at" : "Open until"} ${time(closes)}` };
+      return { open: true, closingSoon, changesAt: new Date(closes), text: (closingSoon ? words.soon : words.open)(time(closes)) };
     }
     const o = wallClock(opens, timeZone);
     const daysAway = Math.round((Date.UTC(o.year, o.month - 1, o.day) - today) / (1440 * MINUTE));
-    const when = daysAway === 0 ? "" : daysAway === 1 ? "tomorrow "
-      : formatter(locale, daysAway < 7 ? { timeZone, weekday: "long" } : { timeZone, month: "long", day: "numeric" }).format(opens) + " ";
-    return { open: false, closingSoon: false, changesAt: new Date(opens), text: `Closed, opens ${when}at ${time(opens)}` };
+    const day = daysAway === 0 ? "" : daysAway === 1 ? words.tomorrow
+      : daysAway < 7 ? formatter(locale, { timeZone, weekday: "long" }).format(opens)
+      : words.date(formatter(locale, { timeZone, month: "long", day: "numeric" }).format(opens));
+    return { open: false, closingSoon: false, changesAt: new Date(opens), text: words.opens(time(opens), day) };
   }
 }
 

@@ -20,7 +20,7 @@ One file, about 3 KB gzipped, no dependencies.
   exceptions='{"2026-12-25":"closed"}'></open-now>
 ```
 
-It shows text such as "Open until 5:00 p.m." or "Closed, opens Monday at 9:00 a.m." and keeps itself up to date. Style it through `data-state`, which is `open`, `soon` or `closed`:
+It shows text such as "Open until 5:00 p.m." or "Closed, opens Monday at 9:00 a.m." and keeps itself up to date. Add `locale="fr-CA"` for French. Style it through `data-state`, which is `open`, `soon` or `closed`:
 
 ```css
 open-now[data-state="open"] { color: green; }
@@ -43,7 +43,7 @@ toSchema({ mon: "09:00-17:00" });
 | `timeZone` | the visitor's | Where the business is. Set this one. |
 | `exceptions` | none | Holidays and special days, by date. |
 | `soon` | `60` | Minutes before closing that count as closing soon. |
-| `locale` | `"en-CA"` | Language of the times and weekdays. The words "Open" and "Closed" are English. |
+| `locale` | `"en-CA"` | Language and time format. English and French are built in, so `"fr-CA"` gives "Ouvert jusqu’à 17 h 00". Other languages get English words with local times. |
 | `now` | the current time | Any moment to check instead. |
 
 ## Shops in western Canada

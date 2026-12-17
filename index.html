@@ -55,6 +55,7 @@ a{color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:
     <table><tbody id="days"></tbody></table>
     <label class="field">Holidays <input type="text" id="holidays" value="2026-12-25 closed, 2026-12-26 closed, 2027-01-01 closed"></label>
     <label class="field">Where the shop is <select id="zone"></select></label>
+    <label class="field">Language <select id="lang"><option value="en-CA">English</option><option value="fr-CA">Français</option></select></label>
     <p id="error" role="alert"></p>
   </form>
   <div>
@@ -101,18 +102,18 @@ function read() {
     const [date, ...rest] = item.split(/\s+/);
     exceptions[date] = rest.join("") || "closed";
   }
-  return { hours, exceptions, timeZone: $("zone").value };
+  return { hours, exceptions, timeZone: $("zone").value, locale: $("lang").value };
 }
 function render() {
   let set, s;
   try { set = read(); s = openNow(set.hours, { ...set, now: now() }); $("error").textContent = ""; }
   catch (e) { $("error").textContent = e.message.replace("open-now: ", "Check this: "); return; }
   $("wall").dataset.state = s.closingSoon ? "soon" : s.open ? "open" : "closed";
-  $("word").textContent = s.open ? "OPEN" : "CLOSED";
+  $("word").textContent = set.locale === "fr-CA" ? (s.open ? "OUVERT" : "FERMÉ") : s.open ? "OPEN" : "CLOSED";
   if ($("status").textContent !== s.text) $("status").textContent = s.text;
-  $("time").textContent = new Intl.DateTimeFormat("en-CA", { timeZone: set.timeZone, weekday: "long", hour: "numeric", minute: "2-digit" }).format(now());
+  $("time").textContent = new Intl.DateTimeFormat(set.locale, { timeZone: set.timeZone, weekday: "long", hour: "numeric", minute: "2-digit" }).format(now());
   const holidays = Object.keys(set.exceptions).length ? `\n  exceptions='${JSON.stringify(set.exceptions)}'` : "";
-  $("html").textContent = `<script type="module" src="https://cdn.jsdelivr.net/gh/NikitaChernenky/open-now@1/open-now.js"><\/script>\n\n<open-now time-zone="${set.timeZone}"\n  hours='${JSON.stringify(set.hours)}'${holidays}></open-now>`;
+  $("html").textContent = `<script type="module" src="https://cdn.jsdelivr.net/gh/NikitaChernenky/open-now@1/open-now.js"><\/script>\n\n<open-now time-zone="${set.timeZone}"${set.locale === "en-CA" ? "" : ` locale="${set.locale}"`}\n  hours='${JSON.stringify(set.hours)}'${holidays}></open-now>`;
   $("schema").textContent = `"openingHoursSpecification": ${JSON.stringify(toSchema(set.hours, set.exceptions), null, 2)}`;
 }
 $("form").addEventListener("input", render);

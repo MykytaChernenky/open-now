@@ -98,6 +98,20 @@ test("never opens", () => {
   assert.deepEqual(at("2026-12-17T18:00:00Z", {}), { open: false, closingSoon: false, changesAt: null, text: "Closed" });
 });
 
+test("speaks French", () => {
+  const fr = { locale: "fr-CA" };
+  const text = (now, hours = shop, more = {}) => plain(at(now, hours, { ...fr, ...more }).text);
+  assert.equal(text("2026-12-17T18:00:00Z"), "Ouvert jusqu’à 17 h 00");
+  assert.equal(text("2026-12-17T22:30:00Z"), "Ferme bientôt, à 17 h 00");
+  assert.equal(text("2026-12-17T12:00:00Z"), "Fermé, ouvre à 9 h 00");
+  assert.equal(text("2026-12-18T03:00:00Z"), "Fermé, ouvre demain à 9 h 00");
+  assert.equal(text("2026-12-19T22:00:00Z"), "Fermé, ouvre lundi à 9 h 00");
+  assert.equal(text("2026-12-17T18:00:00Z", {}), "Fermé");
+  const exceptions = {};
+  for (let d = 18; d <= 31; d++) exceptions[`2026-12-${d}`] = "closed";
+  assert.equal(text("2026-12-18T18:00:00Z", shop, { exceptions }), "Fermé, ouvre le 1er janvier à 9 h 00");
+});
+
 test("explains mistakes instead of guessing", () => {
   assert.throws(() => at("2026-12-17T18:00:00Z", { monday: "09:00-17:00" }), /unknown day "monday"/);
   assert.throws(() => at("2026-12-17T18:00:00Z", { mon: "9-5" }), /not a time/);

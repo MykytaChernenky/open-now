@@ -1,6 +1,6 @@
 {
   "name": "open-now",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Shows whether a business is open right now, in its own time zone, with holidays and late nights handled.",
   "type": "module",
   "exports": "./open-now.js",
