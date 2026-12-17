@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>open-now: is the shop open right now?</title>
+<meta name="description" content="Type in your business hours and get a live open or closed sign for your website, plus the hours data Google reads.">
+<meta name="theme-color" content="#14100f">
+<meta property="og:title" content="open-now">
+<meta property="og:description" content="Type in your hours, get a live open or closed sign for your website.">
+<meta property="og:image" content="https://nikitachernenky.github.io/open-now/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--ink:#14100f;--line:#4a332d;--text:#f6ece6;--soft:#c8b3a9;--red:#ff4a57;--blue:#5fd0ff;--amber:#ffb84d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wall{position:relative;display:grid;place-items:center;padding:64px 20px 56px;overflow:hidden;
+  background:radial-gradient(60% 80% at 50% 42%,var(--glow,transparent),transparent 72%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='56'%3E%3Cg fill='%23311f1b'%3E%3Cpath d='M2 2h80v24H2z'/%3E%3C/g%3E%3Cg fill='%232b1b17'%3E%3Cpath d='M0 30h40v24H0zM44 30h40v24H44z'/%3E%3C/g%3E%3C/svg%3E"),#150d0b}
+.wall[data-state=open]{--glow:rgba(255,74,87,.3)}.wall[data-state=soon]{--glow:rgba(255,184,77,.28)}
+.sign{position:relative;padding:30px 62px;border:5px solid #43312c;border-radius:90px;text-align:center;background:rgba(12,8,8,.82)}
+.sign::before,.sign::after{content:"";position:absolute;top:-70px;width:2px;height:66px;background:#6b5650}.sign::before{left:27%}.sign::after{right:27%}
+.word{font:800 clamp(54px,12vw,112px)/1 "Arial Rounded MT Bold","Avenir Next",system-ui,sans-serif;letter-spacing:.06em;color:#4b3935}
+[data-state=open] .sign{border-color:var(--blue);box-shadow:0 0 22px rgba(95,208,255,.6),inset 0 0 22px rgba(95,208,255,.35)}
+[data-state=open] .word{color:#ffe9ea;text-shadow:0 0 6px var(--red),0 0 22px var(--red),0 0 54px var(--red)}
+[data-state=soon] .sign{border-color:var(--amber);box-shadow:0 0 20px rgba(255,184,77,.5),inset 0 0 18px rgba(255,184,77,.25)}
+[data-state=soon] .word{color:#fff4df;text-shadow:0 0 6px var(--amber),0 0 22px var(--amber),0 0 50px var(--amber)}
+.status{margin:26px 0 0;padding:6px 18px;border-radius:8px;background:rgba(12,8,8,.82);font-size:21px;font-weight:600}
+.when{width:min(560px,100%);margin-top:22px;padding:14px 18px;border-radius:12px;background:rgba(12,8,8,.82)}
+.when label{display:flex;justify-content:space-between;gap:12px;color:var(--soft)}.when b{color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--red)}
+main{max-width:1060px;margin:0 auto;padding:52px 20px 70px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px}
+h1{margin:0 0 6px;font-size:30px}h2{margin:0 0 10px;font-size:19px}p{margin:0 0 18px;color:var(--soft);max-width:62ch}
+table{width:100%;border-collapse:collapse}th{width:60px;text-align:left;font-weight:600}td,th{padding:5px 0}
+input[type=text],select{width:100%;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--text);background:#1e1614;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+input[aria-invalid=true]{border-color:var(--red)}
+.field{display:block;margin-top:14px;font-weight:600}.field>*{margin-top:6px;font-weight:400}
+#error{min-height:24px;margin:10px 0 0;color:#ff9aa1}
+pre{margin:0 0 10px;padding:16px;max-height:330px;overflow:auto;background:#1e1614;border:1px solid var(--line);border-radius:10px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+button{font:600 15px system-ui,sans-serif;color:#1b0a0b;background:var(--red);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;margin-bottom:30px}button:hover{background:#ff6b76}
+a{color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.sign{padding:24px 38px}}
+</style>
+</head>
+<body>
+<section class="wall" id="wall" aria-label="Live sign">
+  <div class="sign"><div class="word" id="word">OPEN</div></div>
+  <p class="status" id="status" role="status"></p>
+  <div class="when"><label for="clock"><span>Try another time</span><b id="time"></b></label><input id="clock" type="range" min="0" max="10075" step="5"></div>
+</section>
+<main>
+  <form id="form" autocomplete="off">
+    <h1>open-now</h1>
+    <p>Type in your hours and get a live sign for your website. It goes by the shop's clock, so a visitor in another province still sees the right answer.</p>
+    <table><tbody id="days"></tbody></table>
+    <label class="field">Holidays <input type="text" id="holidays" value="2026-12-25 closed, 2026-12-26 closed, 2027-01-01 closed"></label>
+    <label class="field">Where the shop is <select id="zone"></select></label>
+    <p id="error" role="alert"></p>
+  </form>
+  <div>
+    <h2>For your page</h2><pre id="html" tabindex="0"></pre><button type="button" data-copy="html">Copy the sign</button>
+    <h2>For Google</h2><pre id="schema" tabindex="0"></pre><button type="button" data-copy="schema">Copy the hours data</button>
+    <p>Free to use under the MIT licence. <a href="https://github.com/NikitaChernenky/open-now">Code and tests on GitHub</a></p>
+  </div>
+</main>
+<script type="module">
+import { openNow, toSchema } from "./open-now.js";
+const $ = (id) => document.getElementById(id);
+const days = { mon: "09:00-17:30", tue: "09:00-17:30", wed: "09:00-17:30", thu: "09:00-21:00", fri: "09:00-12:00, 13:00-21:00", sat: "10:00-02:00", sun: "closed" };
+for (const [day, value] of Object.entries(days)) {
+  const row = $("days").insertRow(), th = document.createElement("th"), input = document.createElement("input");
+  th.innerHTML = `<label for="${day}">${day[0].toUpperCase() + day.slice(1)}</label>`;
+  Object.assign(input, { type: "text", id: day, value, spellcheck: false });
+  row.append(th); row.insertCell().append(input);
+}
+const zones = ["America/St_Johns", "America/Halifax", "America/Toronto", "America/Winnipeg", "America/Regina", "America/Edmonton", "America/Vancouver"];
+for (const z of zones) $("zone").add(new Option(z.split("/")[1].replace("_", " "), z, false, z === "America/Regina"));
+
+const real = Date.now();
+let offset = null; // null follows the real clock
+const now = () => offset ?? Date.now();
+$("clock").value = 0;
+$("clock").addEventListener("input", (e) => { offset = real + Number(e.target.value) * 60_000; render(); });
+
+const list = (text) => { const r = text.split(",").map((s) => s.trim()).filter(Boolean); return r.length > 1 ? r : r[0] ?? "closed"; };
+function read() {
+  const hours = {}, exceptions = {};
+  for (const day of Object.keys(days)) {
+    $(day).removeAttribute("aria-invalid");
+    const value = list($(day).value.toLowerCase());
+    try { openNow({ [day]: value }); } catch (e) { $(day).setAttribute("aria-invalid", "true"); throw e; }
+    if (value !== "closed") hours[day] = value;
+  }
+  for (const item of $("holidays").value.split(",").map((s) => s.trim()).filter(Boolean)) {
+    const [date, ...rest] = item.split(/\s+/);
+    exceptions[date] = rest.join("") || "closed";
+  }
+  return { hours, exceptions, timeZone: $("zone").value };
+}
+function render() {
+  let set, s;
+  try { set = read(); s = openNow(set.hours, { ...set, now: now() }); $("error").textContent = ""; }
+  catch (e) { $("error").textContent = e.message.replace("open-now: ", "Check this: "); return; }
+  $("wall").dataset.state = s.closingSoon ? "soon" : s.open ? "open" : "closed";
+  $("word").textContent = s.open ? "OPEN" : "CLOSED";
+  if ($("status").textContent !== s.text) $("status").textContent = s.text;
+  $("time").textContent = new Intl.DateTimeFormat("en-CA", { timeZone: set.timeZone, weekday: "long", hour: "numeric", minute: "2-digit" }).format(now());
+  const holidays = Object.keys(set.exceptions).length ? `\n  exceptions='${JSON.stringify(set.exceptions)}'` : "";
+  $("html").textContent = `<script type="module" src="https://cdn.jsdelivr.net/gh/NikitaChernenky/open-now@1/open-now.js"><\/script>\n\n<open-now time-zone="${set.timeZone}"\n  hours='${JSON.stringify(set.hours)}'${holidays}></open-now>`;
+  $("schema").textContent = `"openingHoursSpecification": ${JSON.stringify(toSchema(set.hours, set.exceptions), null, 2)}`;
+}
+$("form").addEventListener("input", render);
+$("form").addEventListener("submit", (e) => e.preventDefault());
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  const label = b.textContent;
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; } catch { b.textContent = "Select the text and copy it"; }
+  setTimeout(() => (b.textContent = label), 1600);
+}));
+render(); setInterval(render, 15_000);
+</script>
+</body>
+</html>
