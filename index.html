@@ -73,8 +73,14 @@ for (const [day, value] of Object.entries(days)) {
   Object.assign(input, { type: "text", id: day, value, spellcheck: false });
   row.append(th); row.insertCell().append(input);
 }
-const zones = ["America/St_Johns", "America/Halifax", "America/Toronto", "America/Winnipeg", "America/Regina", "America/Edmonton", "America/Vancouver"];
-for (const z of zones) $("zone").add(new Option(z.split("/")[1].replace("_", " "), z, false, z === "America/Regina"));
+// BC, Alberta, the Northwest Territories and Manitoba stopped changing their clocks in 2026, and browsers that
+// haven't been updated since still think they do. These stand-ins keep the same time and are right in every browser.
+const zones = {
+  "Newfoundland": "America/St_Johns", "Nova Scotia, New Brunswick, PEI": "America/Halifax", "Ontario (most of it), Quebec": "America/Toronto",
+  "Manitoba": "America/Panama", "Saskatchewan": "America/Regina", "Alberta, Northwest Territories": "America/Regina",
+  "British Columbia, Yukon": "America/Phoenix",
+};
+for (const [place, zone] of Object.entries(zones)) $("zone").add(new Option(place, zone, false, place === "Saskatchewan"));
 
 const real = Date.now();
 let offset = null; // null follows the real clock

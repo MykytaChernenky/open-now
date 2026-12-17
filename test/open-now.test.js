@@ -35,9 +35,9 @@ test("names the next opening the way a person would", () => {
 });
 
 test("uses the business's clock, not the visitor's", () => {
-  const now = "2026-12-17T16:30:00Z"; // 10:30 in Regina, 8:30 in Vancouver
+  const now = "2026-12-17T15:30:00Z"; // 9:30 in Regina, 8:30 in Phoenix
   assert.equal(at(now).open, true);
-  assert.equal(at(now, shop, { timeZone: "America/Vancouver" }).open, false);
+  assert.equal(at(now, shop, { timeZone: "America/Phoenix" }).open, false);
 });
 
 test("a late night carries over past midnight", () => {

@@ -46,6 +46,18 @@ toSchema({ mon: "09:00-17:00" });
 | `locale` | `"en-CA"` | Language of the times and weekdays. The words "Open" and "Closed" are English. |
 | `now` | the current time | Any moment to check instead. |
 
+## Shops in western Canada
+
+BC, Alberta, the Northwest Territories and Manitoba [stopped changing their clocks in 2026](https://data.iana.org/time-zones/tzdb/NEWS). Browsers carry their own copy of the time zone rules, so one that hasn't been updated since will be an hour off there every winter. Until old browsers fade out, use a zone that keeps the same time and hasn't changed in decades:
+
+| Shop is in | Use |
+| --- | --- |
+| British Columbia, Yukon | `America/Phoenix` |
+| Alberta, Northwest Territories, Saskatchewan | `America/Regina` |
+| Manitoba | `America/Panama` |
+
+The [generator](https://nikitachernenky.github.io/open-now/) does this for you. A few border towns keep their neighbours' time, so check those.
+
 ## What it gets right
 
 Opening hours look simple until they aren't. These cases are all covered by [the tests](test/open-now.test.js):
