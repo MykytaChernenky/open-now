@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#14100f">
 <meta property="og:title" content="open-now">
 <meta property="og:description" content="Type in your hours, get a live open or closed sign for your website.">
-<meta property="og:image" content="https://nikitachernenky.github.io/open-now/preview.jpg">
+<meta property="og:image" content="https://mykytachernenky.github.io/open-now/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--ink:#14100f;--line:#4a332d;--text:#f6ece6;--soft:#c8b3a9;--red:#ff4a57;--blue:#5fd0ff;--amber:#ffb84d}
@@ -61,7 +61,7 @@ a{color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:
   <div>
     <h2>For your page</h2><pre id="html" tabindex="0"></pre><button type="button" data-copy="html">Copy the sign</button>
     <h2>For Google</h2><pre id="schema" tabindex="0"></pre><button type="button" data-copy="schema">Copy the hours data</button>
-    <p>Free to use under the MIT licence. <a href="https://github.com/NikitaChernenky/open-now">Code and tests on GitHub</a></p>
+    <p>Free to use under the MIT licence. <a href="https://github.com/MykytaChernenky/open-now">Code and tests on GitHub</a></p>
   </div>
 </main>
 <script type="module">
@@ -113,7 +113,7 @@ function render() {
   if ($("status").textContent !== s.text) $("status").textContent = s.text;
   $("time").textContent = new Intl.DateTimeFormat(set.locale, { timeZone: set.timeZone, weekday: "long", hour: "numeric", minute: "2-digit" }).format(now());
   const holidays = Object.keys(set.exceptions).length ? `\n  exceptions='${JSON.stringify(set.exceptions)}'` : "";
-  $("html").textContent = `<script type="module" src="https://cdn.jsdelivr.net/gh/NikitaChernenky/open-now@1/open-now.js"><\/script>\n\n<open-now time-zone="${set.timeZone}"${set.locale === "en-CA" ? "" : ` locale="${set.locale}"`}\n  hours='${JSON.stringify(set.hours)}'${holidays}></open-now>`;
+  $("html").textContent = `<script type="module" src="https://cdn.jsdelivr.net/gh/MykytaChernenky/open-now@1/open-now.js"><\/script>\n\n<open-now time-zone="${set.timeZone}"${set.locale === "en-CA" ? "" : ` locale="${set.locale}"`}\n  hours='${JSON.stringify(set.hours)}'${holidays}></open-now>`;
   $("schema").textContent = `"openingHoursSpecification": ${JSON.stringify(toSchema(set.hours, set.exceptions), null, 2)}`;
 }
 $("form").addEventListener("input", render);

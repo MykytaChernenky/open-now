@@ -1,19 +1,19 @@
 # open-now
 
-[![tests](https://github.com/NikitaChernenky/open-now/actions/workflows/test.yml/badge.svg)](https://github.com/NikitaChernenky/open-now/actions/workflows/test.yml)
+[![tests](https://github.com/MykytaChernenky/open-now/actions/workflows/test.yml/badge.svg)](https://github.com/MykytaChernenky/open-now/actions/workflows/test.yml)
 
 Tells a website's visitors whether the shop is open right now, and when that changes.
 
-**[Type in your hours and get the code](https://nikitachernenky.github.io/open-now/)**
+**[Type in your hours and get the code](https://mykytachernenky.github.io/open-now/)**
 
-[![A neon open sign above a form for entering business hours](preview.jpg)](https://nikitachernenky.github.io/open-now/)
+[![A neon open sign above a form for entering business hours](preview.jpg)](https://mykytachernenky.github.io/open-now/)
 
 One file, about 3 KB gzipped, no dependencies.
 
 ## On a page
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/NikitaChernenky/open-now@1/open-now.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/MykytaChernenky/open-now@1/open-now.js"></script>
 
 <open-now time-zone="America/Regina"
   hours='{"mon":"09:00-17:00","fri":["09:00-12:00","13:00-21:00"],"sat":"17:00-02:00"}'
@@ -56,7 +56,7 @@ BC, Alberta, the Northwest Territories and Manitoba [stopped changing their cloc
 | Alberta, Northwest Territories, Saskatchewan | `America/Regina` |
 | Manitoba | `America/Panama` |
 
-The [generator](https://nikitachernenky.github.io/open-now/) does this for you. A few border towns keep their neighbours' time, so check those.
+The [generator](https://mykytachernenky.github.io/open-now/) does this for you. A few border towns keep their neighbours' time, so check those.
 
 ## What it gets right
 

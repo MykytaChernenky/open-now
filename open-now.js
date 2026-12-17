@@ -1,4 +1,4 @@
-/*! open-now · MIT · https://github.com/NikitaChernenky/open-now */
+/*! open-now · MIT · https://github.com/MykytaChernenky/open-now */
 
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
